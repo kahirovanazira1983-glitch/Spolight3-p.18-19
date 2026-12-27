@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Reader: The Toy Soldier (Spotlight 3)</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --card: #fffdf9;
+    --ink: #2c2825;
+    --muted: #6e655f;
+    --accent: #d9534f;
+    --accent2: #2b5b84;
+    --gold: #f5b041;
+    --highlight: #ffe066;
+    --border: #e0d8c8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    padding: 16px;
+  }
+  .reader-shell {
+    width: 100%;
+    max-width: 720px;
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: 0 12px 35px rgba(44, 40, 37, 0.14);
+    border: 2px solid var(--border);
+    overflow: hidden;
+  }
+  .top-banner {
+    background: linear-gradient(135deg, #2b5b84 0%, #1d3f5e 100%);
+    color: #fff;
+    padding: 18px 22px;
+    text-align: center;
+    position: relative;
+  }
+  .badge {
+    display: inline-block;
+    background: var(--gold);
+    color: #2c2825;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .top-banner h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.5px;
+  }
+  .top-banner p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    opacity: 0.9;
+  }
+  .hero-art {
+    background: linear-gradient(180deg, #e8f1f8 0%, #fdf6e7 100%);
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px dashed var(--border);
+    gap: 16px;
+  }
+  .hero-svg {
+    width: 110px;
+    height: 110px;
+    flex-shrink: 0;
+  }
+  .hero-info h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+    color: var(--accent2);
+  }
+  .hero-info p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .controls-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 20px;
+    background: #f9f6ef;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ep-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ep-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .ep-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .audio-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .icon-btn {
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .icon-btn.secondary {
+    background: #5c768d;
+  }
+  .icon-btn:active { transform: scale(0.97); }
+  .book-page {
+    padding: 24px 26px;
+    min-height: 270px;
+    position: relative;
+  }
+  .ep-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .ep-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .ep-module {
+    font-size: 12px;
+    font-weight: 700;
+    background: #eef3f7;
+    color: var(--accent2);
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+  .story-text {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 21px;
+    line-height: 1.75;
+    color: #1f1c1a;
+  }
+  .line-row {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    transition: background 0.2s;
+  }
+  .line-row.speaking {
+    background: #fff3cd;
+  }
+  .speaker {
+    font-family: 'Segoe UI', sans-serif;
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--accent2);
+    margin-right: 6px;
+    text-transform: uppercase;
+  }
+  .word {
+    cursor: pointer;
+    padding: 2px 3px;
+    border-radius: 6px;
+    transition: background 0.15s, color 0.15s;
+    display: inline-block;
+  }
+  .word:hover {
+    background: #fff0a6;
+  }
+  .word.selected {
+    background: var(--highlight);
+    box-shadow: 0 2px 0 #d4ac0d;
+    font-weight: bold;
+  }
+  .word.saved-dot {
+    border-bottom: 2px dotted var(--accent);
+  }
+  .word-popup {
+    margin-top: 18px;
+    background: #fff8e7;
+    border: 2px solid var(--gold);
+    border-radius: 16px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .popup-left {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .popup-en {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent2);
+  }
+  .popup-tr {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .popup-ru {
+    font-size: 17px;
+    font-weight: 700;
+    color: #1e6b3b;
+  }
+  .popup-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .mini-check {
+    background: #f4f7fa;
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+  }
+  .mini-check h3 {
+    margin: 0 0 10px;
+    font-size: 15px;
+    color: var(--accent2);
+  }
+  .quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .q-opt {
+    background: #fff;
+    border: 1.5px solid #cbd6e2;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .q-opt.correct {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+  }
+  .q-opt.wrong {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+  }
+  .footer-bar {
+    background: #2c2825;
+    color: #fff;
+    padding: 14px 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .vocab-drawer {
+    background: #fff;
+    border-top: 2px solid var(--border);
+    padding: 16px 24px;
+    display: none;
+  }
+  .vocab-drawer.open { display: block; }
+  .vocab-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .chip {
+    background: #eef4fa;
+    border: 1px solid #c5d9ed;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="reader-shell">
+  <div class="top-banner">
+    <div class="badge">Spotlight 3 • Interactive Book</div>
+    <h1>Учи английский, читая сказку «The Toy Soldier»</h1>
+    <p>Нажимай на любое слово в тексте — услышишь произношение и увидишь перевод!</p>
+  </div>
+
+  <div class="hero-art">
+    <svg class="hero-svg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="56" fill="#fff" stroke="#2b5b84" stroke-width="3"/>
+      <!-- Hat -->
+      <rect x="44" y="14" width="32" height="22" rx="4" fill="#d9534f"/>
+      <rect x="40" y="33" width="40" height="5" rx="2" fill="#2c2825"/>
+      <circle cx="60" cy="22" r="4" fill="#f5b041"/>
+      <!-- Face -->
+      <circle cx="60" cy="49" r="14" fill="#ffe0bd"/>
+      <circle cx="55" cy="47" r="2" fill="#2c2825"/>
+      <circle cx="65" cy="47" r="2" fill="#2c2825"/>
+      <path d="M55 54 Q60 58 65 54" stroke="#d9534f" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Jacket -->
+      <rect x="43" y="63" width="34" height="30" rx="6" fill="#2b5b84"/>
+      <circle cx="60" cy="70" r="2.5" fill="#f5b041"/>
+      <circle cx="60" cy="78" r="2.5" fill="#f5b041"/>
+      <circle cx="60" cy="86" r="2.5" fill="#f5b041"/>
+      <!-- Arms -->
+      <rect x="33" y="65" width="9" height="24" rx="4" fill="#2b5b84"/>
+      <rect x="78" y="65" width="9" height="24" rx="4" fill="#2b5b84"/>
+      <!-- Legs -->
+      <rect x="47" y="93" width="10" height="16" rx="3" fill="#d9534f"/>
+      <rect x="63" y="93" width="10" height="16" rx="3" fill="#d9534f"/>
+    </svg>
+    <div class="hero-info">
+      <h2>The Toy Soldier (Игрушечный солдатик)</h2>
+      <p>Интерактивная книга по мотивам истории из учебника <strong>Spotlight 3</strong> (Модули 1–8). Кликай на слова, слушай озвучку и собирай свой словарик!</p>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="ep-tabs" id="epTabs"></div>
+    <div class="audio-controls">
+      <button class="icon-btn" id="readAllBtn">🔊 Читать главу</button>
+      <button class="icon-btn secondary" id="slowToggleBtn">🐢 Медленно: ВЫКЛ</button>
+    </div>
+  </div>
+
+  <div class="book-page">
+    <div class="ep-header">
+      <div class="ep-title" id="epTitle">Part 1: New Toys</div>
+      <div class="ep-module" id="epModule">Module 1 (pp. 18–19)</div>
+    </div>
+
+    <div class="story-text" id="storyContainer"></div>
+
+    <div class="word-popup" id="wordPopup">
+      <div class="popup-left">
+        <div class="popup-en" id="popWord">Нажми на слово в тексте 👆</div>
+        <div class="popup-tr" id="popTrans">Подсказка: кликни по любому английскому слову выше</div>
+        <div class="popup-ru" id="popRu">Перевод и озвучка появятся здесь</div>
+      </div>
+      <div class="popup-actions">
+        <button class="icon-btn" id="sayWordBtn" style="display:none;">🔊 Произнести</button>
+        <button class="icon-btn secondary" id="saveWordBtn" style="display:none;">⭐ В словарик</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mini-check">
+    <h3 id="quizQuestion">❓ Проверка понимания:</h3>
+    <div class="quiz-options" id="quizOptions"></div>
+  </div>
+
+  <div class="vocab-drawer" id="vocabDrawer">
+    <strong>⭐ Мой словарик (<span id="vocabCount">0</span>):</strong>
+    <div class="vocab-chips" id="vocabChips"></div>
+  </div>
+
+  <div class="footer-bar">
+    <span>Изучено слов: <strong id="clickedCount">0</strong></span>
+    <button class="icon-btn" id="toggleVocabBtn">📖 Открыть мой словарик</button>
+  </div>
+</div>
+
+<script>
+const dictionary = {
+  "look": ["[lʊk]", "посмотри"],
+  "what": ["[wɒt]", "что / какой"],
+  "have": ["[hæv]", "иметь"],
+  "got": ["[ɡɒt]", "получил / есть"],
+  "for": ["[fɔː]", "для"],
+  "you": ["[juː]", "ты / тебя / тебе"],
+  "a": ["[ə]", "один (артикль)"],
+  "toy": ["[tɔɪ]", "игрушка / игрушечный"],
+  "soldier": ["[ˈsəʊldʒə]", "солдатик"],
+  "thank": ["[θæŋk]", "благодарить"],
+  "daddy": ["[ˈdædi]", "папочка"],
+  "he's": ["[hiːz]", "он (есть)"],
+  "very": ["[ˈveri]", "очень"],
+  "nice": ["[naɪs]", "милый / хороший"],
+  "dark": ["[dɑːk]", "тёмный"],
+  "hair": ["[heə]", "волосы"],
+  "and": ["[ænd]", "и"],
+  "big": ["[bɪɡ]", "большие"],
+  "brown": ["[braʊn]", "карие / коричневые"],
+  "eyes": ["[aɪz]", "глаза"],
+  "my": ["[maɪ]", "моя / мой"],
+  "little": ["[ˈlɪtl]", "маленькая"],
+  "rose": ["[rəʊz]", "Роуз (имя)"],
+  "ballerina": ["[ˌbæləˈriːnə]", "балерина"],
+  "she": ["[ʃiː]", "она"],
+  "can": ["[kæn]", "умеет / может"],
+  "dance": ["[dɑːns]", "танцевать"],
+  "on": ["[ɒn]", "на"],
+  "her": ["[hɜː]", "её"],
+  "toes": ["[təʊz]", "пальчики ног / пуанты"],
+  "hello": ["[həˈləʊ]", "привет"],
+  "everyone": ["[ˈevriwʌn]", "все / каждому"],
+  "i'm": ["[aɪm]", "я (есть)"],
+  "sam": ["[sæm]", "Сэм (имя)"],
+  "how": ["[haʊ]", "как"],
+  "are": ["[ɑː]", "есть (глагол)"],
+  "it's": ["[ɪts]", "это (есть)"],
+  "so": ["[səʊ]", "так"],
+  "to": ["[tuː]", "к / чтобы"],
+  "meet": ["[miːt]", "встретить / познакомиться"],
+  "all": ["[ɔːl]", "всех"],
+  "name's": ["[neɪmz]", "имя (есть)"],
+  "bella": ["[ˈbelə]", "Белла (имя)"],
+  "hi": ["[haɪ]", "привет"],
+  "i": ["[aɪ]", "я"],
+  "love": ["[lʌv]", "люблю"],
+  "it": ["[ɪt]", "это"],
+  "here": ["[hɪə]", "здесь"],
+  "lots": ["[lɒts]", "много"],
+  "of": ["[ɒv]", "(предлог)"],
+  "fun": ["[fʌn]", "веселье"],
+  "let's": ["[lets]", "давайте"],
+  "march": ["[mɑːtʃ]", "маршировать"],
+  "now": ["[naʊ]", "сейчас"],
+  "sing": ["[sɪŋ]", "петь"],
+  "play": ["[pleɪ]", "играть"],
+  "one": ["[wʌn]", "один"],
+  "two": ["[tuː]", "два"],
+  "three": ["[θriː]", "три"],
+  "four": ["[fɔː]", "четыре"],
+  "we": ["[wiː]", "мы"],
+  "happy": ["[ˈhæpi]", "счастливые / весёлые"],
+  "toys": ["[tɔɪz]", "игрушки"],
+  "in": ["[ɪn]", "в"],
+  "the": ["[ðə]", "(определённый артикль)"],
+  "playroom": ["[ˈpleɪruːm]", "игровая комната"],
+  "like": ["[laɪk]", "нравятся / люблю"],
+  "but": ["[bʌt]", "но"],
+  "favourite": ["[ˈfeɪvərɪt]", "любимая"],
+  "is": ["[ɪz]", "есть"],
+  "with": ["[wɪð]", "с"],
+  "me": ["[miː]", "мной"],
+  "round": ["[raʊnd]", "кругом / вокруг"],
+  "come": ["[kʌm]", "давай / иди"],
+  "oh": ["[əʊ]", "о!"],
+  "no": ["[nəʊ]", "нет"],
+  "where's": ["[weəz]", "где (есть)"],
+  "he": ["[hiː]", "он"],
+  "not": ["[nɒt]", "не"],
+  "under": ["[ˈʌndə]", "под"],
+  "chair": ["[tʃeə]", "стул"],
+  "shelf": ["[ʃelf]", "полка"],
+  "teddy": ["[ˈtedi]", "плюшевый мишка"],
+  "bear": ["[beə]", "медведь"],
+  "poor": ["[pʊə]", "бедный"],
+  "lost": ["[lɒst]", "потерялся"],
+  "look": ["[lʊk]", "посмотрите"],
+  "back": ["[bæk]", "вернулся / назад"],
+  "hooray": ["[hʊˈreɪ]", "ура!"],
+  "friends": ["[frendz]", "друзья"],
+  "together": ["[təˈɡeðə]", "вместе"],
+  "again": ["[əˈɡen]", "снова"]
+};
+
+const episodes = [
+  {
+    tab: "Глава 1",
+    title: "Part 1: New Toys (Новые игрушки)",
+    module: "Module 1 • pp. 18–19",
+    lines: [
+      { speaker: "Daddy:", text: "Look what I have got for you! A toy soldier!" },
+      { speaker: "William:", text: "Thank you, Daddy! He's very nice. He's got dark hair and big brown eyes!" },
+      { speaker: "Daddy:", text: "And what have I got for my little Rose? A ballerina! She can dance on her toes!" }
+    ],
+    quiz: {
+      q: "❓ Что папа подарил маленькой Роуз?",
+      options: [
+        { text: "A toy soldier (солдатика)", ok: false },
+        { text: "A ballerina (балерину)", ok: true },
+        { text: "A teddy bear (плюшевого мишку)", ok: false }
+      ]
+    }
+  },
+  {
+    tab: "Глава 2",
+    title: "Part 2: Toys Come Alive (Игрушки оживают)",
+    module: "Module 2 • pp. 34–35",
+    lines: [
+      { speaker: "Sam:", text: "Hello, everyone! I'm Sam, the toy soldier! How are you? It's so nice to meet you all!" },
+      { speaker: "Bella:", text: "My name's Bella! Hi, Sam! I love it here! It's lots of fun!" }
+    ],
+    quiz: {
+      q: "❓ Как зовут балерину?",
+      options: [
+        { text: "Rose", ok: false },
+        { text: "Bella", ok: true },
+        { text: "Sam", ok: false }
+      ]
+    }
+  },
+  {
+    tab: "Глава 3",
+    title: "Part 3: Let's March! (Давайте маршировать!)",
+    module: "Module 3 • pp. 50–51",
+    lines: [
+      { speaker: "Sam:", text: "Let's march now! Sing and play! One, two, three, four!" },
+      { speaker: "Toys:", text: "We are happy toys in the playroom!" }
+    ],
+    quiz: {
+      q: "❓ Что делают игрушки в третьей главе?",
+      options: [
+        { text: "Спят в коробке", ok: false },
+        { text: "Маршируют, поют и играют", ok: true },
+        { text: "Ищут золотой ключик", ok: false }
+      ]
+    }
+  },
+  {
+    tab: "Глава 4",
+    title: "Part 4: Dance With Me! (Потанцуй со мной!)",
+    module: "Module 4 • pp. 66–67",
+    lines: [
+      { speaker: "Bella:", text: "I like the toys in the playroom, but my favourite toy is you, Sam!" },
+      { speaker: "Sam:", text: "Dance with me, Bella, round and round! Come on, everyone, let's all dance round!" }
+    ],
+    quiz: {
+      q: "❓ Кто любимая игрушка балерины Беллы?",
+      options: [
+        { text: "Sam (солдатик Сэм)", ok: true },
+        { text: "Teddy bear (мишка)", ok: false },
+        { text: "William (Уильям)", ok: false }
+      ]
+    }
+  },
+  {
+    tab: "Глава 5",
+    title: "Part 5: Where's Sam? (Где же Сэм?)",
+    module: "Modules 6–7 • pp. 98–115",
+    lines: [
+      { speaker: "Bella:", text: "Oh, no! Where's Sam? He is not under the chair! He is not on the shelf with the teddy bear! Poor Sam is lost!" },
+      { speaker: "Toys:", text: "Look! Sam is back! Hooray! All friends are together again!" }
+    ],
+    quiz: {
+      q: "❓ Где искали пропавшего Сэма?",
+      options: [
+        { text: "В саду под деревом", ok: false },
+        { text: "Под стулом и на полке с мишкой", ok: true },
+        { text: "На кухне под столом", ok: false }
+      ]
+    }
+  }
+];
+
+let currentEp = 0;
+let slowMode = false;
+let clickedWords = new Set();
+let savedWords = new Map();
+let activeWordKey = null;
+
+function speak(text, onEnd) {
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-GB';
+  utter.rate = slowMode ? 0.65 : 0.92;
+  utter.pitch = 1.05;
+  if (onEnd) utter.onend = onEnd;
+  window.speechSynthesis.speak(utter);
+}
+
+function cleanWord(raw) {
+  return raw.toLowerCase().replace(/^[^a-z']+|[^a-z']+$/g, '');
+}
+
+function renderTabs() {
+  const tabs = document.getElementById('epTabs');
+  tabs.innerHTML = '';
+  episodes.forEach((ep, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'ep-btn' + (idx === currentEp ? ' active' : '');
+    btn.textContent = ep.tab;
+    btn.onclick = () => {
+      window.speechSynthesis.cancel();
+      currentEp = idx;
+      renderTabs();
+      renderEpisode();
+    };
+    tabs.appendChild(btn);
+  });
+}
+
+function renderEpisode() {
+  const ep = episodes[currentEp];
+  document.getElementById('epTitle').textContent = ep.title;
+  document.getElementById('epModule').textContent = ep.module;
+
+  const container = document.getElementById('storyContainer');
+  container.innerHTML = '';
+
+  ep.lines.forEach((line, lineIdx) => {
+    const row = document.createElement('div');
+    row.className = 'line-row';
+    row.id = 'line-' + lineIdx;
+
+    const sp = document.createElement('span');
+    sp.className = 'speaker';
+    sp.textContent = line.speaker;
+    row.appendChild(sp);
+
+    const tokens = line.text.split(/(\s+)/);
+    tokens.forEach(tok => {
+      if (/^\s+$/.test(tok)) {
+        row.appendChild(document.createTextNode(tok));
+      } else {
+        const span = document.createElement('span');
+        span.className = 'word';
+        const key = cleanWord(tok);
+        if (savedWords.has(key)) span.classList.add('saved-dot');
+        span.textContent = tok;
+        span.onclick = () => handleWordClick(span, tok, key);
+        row.appendChild(span);
+      }
+    });
+
+    container.appendChild(row);
+  });
+
+  renderQuiz(ep.quiz);
+}
+
+function handleWordClick(el, rawToken, key) {
+  document.querySelectorAll('.word.selected').forEach(w => w.classList.remove('selected'));
+  el.classList.add('selected');
+
+  const displayWord = rawToken.replace(/^[^a-zA-Z']+|[^a-zA-Z']+$/g, '') || rawToken;
+  activeWordKey = key;
+  clickedWords.add(key);
+  document.getElementById('clickedCount').textContent = clickedWords.size;
+
+  const entry = dictionary[key];
+  document.getElementById('popWord').textContent = displayWord;
+  if (entry) {
+    document.getElementById('popTrans').textContent = 'Транскрипция: ' + entry[0];
+    document.getElementById('popRu').textContent = 'Перевод: ' + entry[1];
+  } else {
+    document.getElementById('popTrans').textContent = 'Английское слово из текста';
+    document.getElementById('popRu').textContent = 'Нажми «Произнести», чтобы послушать';
+  }
+
+  const sayBtn = document.getElementById('sayWordBtn');
+  const saveBtn = document.getElementById('saveWordBtn');
+  sayBtn.style.display = 'inline-flex';
+  saveBtn.style.display = 'inline-flex';
+  sayBtn.onclick = () => speak(displayWord);
+  saveBtn.onclick = () => {
+    savedWords.set(key, { en: displayWord, ru: entry ? entry[1] : 'слово из текста' });
+    el.classList.add('saved-dot');
+    updateVocabDrawer();
+  };
+
+  speak(displayWord);
+}
+
+function renderQuiz(quiz) {
+  document.getElementById('quizQuestion').textContent = quiz.q;
+  const box = document.getElementById('quizOptions');
+  box.innerHTML = '';
+  quiz.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'q-opt';
+    btn.textContent = opt.text;
+    btn.onclick = () => {
+      box.querySelectorAll('.q-opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      btn.classList.add(opt.ok ? 'correct' : 'wrong');
+    };
+    box.appendChild(btn);
+  });
+}
+
+function updateVocabDrawer() {
+  document.getElementById('vocabCount').textContent = savedWords.size;
+  const chips = document.getElementById('vocabChips');
+  chips.innerHTML = '';
+  savedWords.forEach((val, key) => {
+    const c = document.createElement('span');
+    c.className = 'chip';
+    c.textContent = `${val.en} — ${val.ru} 🔊`;
+    c.onclick = () => speak(val.en);
+    chips.appendChild(c);
+  });
+}
+
+document.getElementById('readAllBtn').onclick = () => {
+  const ep = episodes[currentEp];
+  let idx = 0;
+  function nextLine() {
+    document.querySelectorAll('.line-row').forEach(r => r.classList.remove('speaking'));
+    if (idx >= ep.lines.length) return;
+    const row = document.getElementById('line-' + idx);
+    if (row) row.classList.add('speaking');
+    const text = ep.lines[idx].text;
+    idx++;
+    speak(text, nextLine);
+  }
+  nextLine();
+};
+
+document.getElementById('slowToggleBtn').onclick = function() {
+  slowMode = !slowMode;
+  this.textContent = slowMode ? '🐢 Медленно: ВКЛ' : '🐢 Медленно: ВЫКЛ';
+};
+
+document.getElementById('toggleVocabBtn').onclick = function() {
+  const drawer = document.getElementById('vocabDrawer');
+  drawer.classList.toggle('open');
+  this.textContent = drawer.classList.contains('open') ? '📖 Скрыть словарик' : '📖 Открыть мой словарик';
+};
+
+renderTabs();
+renderEpisode();
+</script>
+</body>
+</html>
